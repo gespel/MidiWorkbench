@@ -1,4 +1,5 @@
 import mido
+import random
 import time
 
 class MidiWorkbench:
@@ -26,16 +27,29 @@ class MidiWorkbench:
     def play_midi(self, midi_note: int, length: float, wait: float):
         pass
 
+    def clean(self):
+        for i in range(0, 127):
+            msg = mido.Message("note_off", note=i)
+            self.port.send(msg)
+
+def play_arp(arp: list, mw: MidiWorkbench, length: float):
+    for n in arp:
+        mw.play_note(n, length, length)
+
+arp_a = ["C1", "G1", "E1", "C2"]  # C
+arp_b = ["C#1", "G#1", "F1", "C2"]  # Dbmaj7
+arp_c = ["D#1", "A#1", "G1", "C2"]  # Eb6
+arp_d = ["C#1", "F1", "G#1", "C2"]  # Dbmaj7, zurück zu C
+
 def main() -> None:
     print("Hello from midiworkbench!")
     print(mido.get_output_names())
     mw = MidiWorkbench()
-    a = 0.08
+    mw.clean()
+    a = 60 / 90 / 4
     while True:
-        mw.play_note("A0", a, a)
-        mw.play_note("E1", a, a)
-        mw.play_note("C1", a, a)
-        mw.play_note("A1", a, a)
+        for arp in (arp_a, arp_a, arp_b, arp_c, arp_d):
+            play_arp(arp, mw, a)
 
 if __name__ == "__main__":
     main()
